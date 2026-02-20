@@ -1,0 +1,1536 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+<!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#667eea">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Predigsi">
+
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <title>Predigsi Notifikasi - Aplikasi Orang Tua</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #ec4899;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --bg-main: #f8fafc;
+            --bg-card: #ffffff;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --border: #e2e8f0;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+
+        /* Loading Screen */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            transition: opacity 0.5s;
+        }
+
+        .loading-screen.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .logo-container {
+            animation: bounceIn 1s ease;
+        }
+
+        .app-logo {
+            width: 100px;
+            height: 100px;
+            background: white;
+            border-radius: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            margin-bottom: 20px;
+        }
+
+        .app-name {
+            color: white;
+            font-size: 2rem;
+            font-weight: 800;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .app-tagline {
+            color: rgba(255,255,255,0.9);
+            font-size: 0.95rem;
+            text-align: center;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(255,255,255,0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-top: 30px;
+        }
+
+        @keyframes bounceIn {
+            0% { transform: scale(0); opacity: 0; }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Login Screen */
+        .login-screen {
+            display: none;
+            min-height: 100vh;
+            padding: 20px;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .login-screen.active {
+            display: flex;
+        }
+
+        .login-card {
+            background: white;
+            border-radius: 30px;
+            padding: 40px 30px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+            animation: slideUp 0.5s ease;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .login-logo {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            margin: 0 auto 20px;
+            box-shadow: 0 10px 30px rgba(99,102,241,0.3);
+        }
+
+        .login-title {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .login-subtitle {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid var(--border);
+            border-radius: 15px;
+            font-size: 1rem;
+            transition: all 0.3s;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(99,102,241,0.1);
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 10px 30px rgba(99,102,241,0.3);
+            margin-top: 10px;
+        }
+
+        .btn-login:active {
+            transform: scale(0.98);
+        }
+
+        .settings-toggle {
+            text-align: center;
+            margin-top: 20px;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+        .settings-toggle span {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .api-settings {
+            display: none;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid var(--border);
+        }
+
+        .api-settings.show {
+            display: block;
+        }
+
+        /* Main App */
+        .app-container {
+            display: none;
+            min-height: 100vh;
+            background: var(--bg-main);
+        }
+
+        .app-container.active {
+            display: block;
+        }
+
+        /* Header */
+        .app-header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            padding: 20px 20px 30px;
+            color: white;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-avatar {
+            width: 45px;
+            height: 45px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 1.1rem;
+        }
+
+        .user-details h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 2px;
+        }
+
+        .user-details p {
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+
+        .logout-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .sync-status {
+            background: rgba(255,255,255,0.2);
+            padding: 12px 16px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.9rem;
+        }
+
+        .sync-icon {
+            width: 20px;
+            height: 20px;
+            animation: spin 2s linear infinite;
+        }
+
+        .sync-icon.synced {
+            animation: none;
+        }
+
+        /* Stats Cards */
+        .stats-section {
+            padding: 0 20px;
+            margin-top: -20px;
+            margin-bottom: 20px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        .stat-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            margin-bottom: 12px;
+        }
+
+        .stat-card:nth-child(1) .stat-icon { background: #dbeafe; }
+        .stat-card:nth-child(2) .stat-icon { background: #dcfce7; }
+        .stat-card:nth-child(3) .stat-icon { background: #fef3c7; }
+        .stat-card:nth-child(4) .stat-icon { background: #fee2e2; }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+
+        .stat-value {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            padding: 0 20px 20px;
+        }
+
+        .section-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: var(--text-primary);
+        }
+
+        .action-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .action-btn {
+            background: white;
+            border: none;
+            padding: 20px 10px;
+            border-radius: 18px;
+            text-align: center;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            transition: transform 0.2s;
+        }
+
+        .action-btn:active {
+            transform: scale(0.95);
+        }
+
+        .action-icon {
+            font-size: 2rem;
+            margin-bottom: 8px;
+        }
+
+        .action-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        /* Activity Feed */
+        .activity-feed {
+            padding: 0 20px 80px;
+        }
+
+        .activity-item {
+            background: white;
+            padding: 18px;
+            border-radius: 18px;
+            margin-bottom: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            display: flex;
+            gap: 15px;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .activity-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+
+        .activity-icon.arrival { background: linear-gradient(135deg, #10b981, #059669); color: white; }
+        .activity-icon.departure { background: linear-gradient(135deg, #f59e0b, #d97706); color: white; }
+        .activity-icon.library { background: linear-gradient(135deg, #8b5cf6, #7c3aed); color: white; }
+        .activity-icon.extra { background: linear-gradient(135deg, #f97316, #ea580c); color: white; }
+        .activity-icon.absence { background: linear-gradient(135deg, #ef4444, #dc2626); color: white; }
+
+        .activity-details {
+            flex: 1;
+        }
+
+        .activity-title {
+            font-weight: 700;
+            font-size: 1rem;
+            margin-bottom: 4px;
+            color: var(--text-primary);
+        }
+
+        .activity-time {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .activity-location {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            background: var(--bg-main);
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 8px;
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: white;
+            padding: 12px 20px 20px;
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-around;
+            z-index: 100;
+        }
+
+        .nav-item {
+            flex: 1;
+            text-align: center;
+            cursor: pointer;
+            padding: 8px 0;
+            transition: transform 0.2s;
+        }
+
+        .nav-item.active {
+            color: var(--primary);
+        }
+
+        .nav-icon {
+            font-size: 1.6rem;
+            margin-bottom: 4px;
+        }
+
+        .nav-label {
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 25px;
+            padding: 30px;
+            width: 100%;
+            max-width: 400px;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+
+        .modal-close {
+            background: var(--bg-main);
+            border: none;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.3rem;
+        }
+
+        .absence-options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        .absence-option {
+            padding: 18px;
+            border: 2px solid var(--border);
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .absence-option.selected {
+            border-color: var(--primary);
+            background: rgba(99,102,241,0.05);
+        }
+
+        .absence-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .absence-option:nth-child(1) .absence-icon { background: #fee2e2; }
+        .absence-option:nth-child(2) .absence-icon { background: #fef3c7; }
+        .absence-option:nth-child(3) .absence-icon { background: #fee2e2; }
+
+        .btn-submit {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-secondary);
+        }
+
+        .empty-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+
+        /* Report Item Styles */
+        .report-item {
+            background: var(--bg-main);
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .report-item.borrow {
+            border-left-color: var(--secondary);
+        }
+
+        .report-item.return {
+            border-left-color: var(--success);
+        }
+
+        .report-item.extra-arrival {
+            border-left-color: var(--success);
+        }
+
+        .report-item.extra-departure {
+            border-left-color: var(--warning);
+        }
+
+        .report-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .report-title {
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: var(--text-primary);
+        }
+
+        .report-badge {
+            font-size: 0.75rem;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .report-badge.borrow {
+            background: rgba(236, 72, 153, 0.1);
+            color: var(--secondary);
+        }
+
+        .report-badge.return {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+
+        .report-meta {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .report-detail {
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            margin-top: 4px;
+        }
+
+        .extra-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin: 4px 4px 4px 0;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="logo-container">
+            <div class="app-logo">📚</div>
+            <h1 class="app-name">Predigsi Notifikasi</h1>
+            <p class="app-tagline">Presensi Digital Siswa</p>
+        </div>
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Login Screen -->
+    <div class="login-screen" id="loginScreen">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="login-logo">📚</div>
+                <h2 class="login-title">Selamat Datang</h2>
+                <p class="login-subtitle">Masuk dengan NIS siswa Anda</p>
+            </div>
+
+            <form id="loginForm">
+                <div class="form-group">
+                    <label class="form-label">NIS Siswa</label>
+                    <input type="text" class="form-input" id="nisInput" placeholder="Masukkan NIS" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Kode PIN (Opsional)</label>
+                    <input type="password" class="form-input" id="pinInput" placeholder="4 digit">
+                </div>
+
+                <button type="submit" class="btn-login">Masuk</button>
+            </form>
+
+            <div class="settings-toggle" onclick="toggleApiSettings()">
+                <span>⚙️ Pengaturan API</span>
+            </div>
+
+            <div class="api-settings" id="apiSettings">
+                <div class="form-group">
+                    <label class="form-label">URL API Server</label>
+                    <input type="text" class="form-input" id="apiUrlInput" value="http://localhost:3000" placeholder="http://your-server.com">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Kode API / API Key</label>
+                    <input type="text" class="form-input" id="apiKeyInput" value="test_api_key_12345" placeholder="Masukkan API Key">
+                </div>
+
+                <button class="btn-login" onclick="saveApiSettings()">Simpan Pengaturan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div class="app-container" id="appContainer">
+        <!-- Header -->
+        <div class="app-header">
+            <div class="header-top">
+                <div class="user-info">
+                    <div class="user-avatar" id="userAvatar">AB</div>
+                    <div class="user-details">
+                        <h3 id="userName">Ahmad Budi</h3>
+                        <p id="userClass">Kelas 10-A • NIS: <span id="userNis">123456</span></p>
+                    </div>
+                </div>
+                <button class="logout-btn" onclick="logout()">Keluar</button>
+            </div>
+
+            <div class="sync-status">
+                <span class="sync-icon synced">✓</span>
+                <span>Tersinkronisasi</span>
+            </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-section">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">📅</div>
+                    <div class="stat-label">Hari Ini</div>
+                    <div class="stat-value" id="statToday">4</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">📊</div>
+                    <div class="stat-label">Minggu Ini</div>
+                    <div class="stat-value" id="statWeek">18</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">✅</div>
+                    <div class="stat-label">Kehadiran</div>
+                    <div class="stat-value" id="statAttendance">98%</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">📚</div>
+                    <div class="stat-label">Buku</div>
+                    <div class="stat-value" id="statBooks">2</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="quick-actions">
+            <h2 class="section-title">Aksi Cepat</h2>
+            <div class="action-grid">
+                <button class="action-btn" onclick="openAbsenceModal()">
+                    <div class="action-icon">🏥</div>
+                    <div class="action-label">Tidak Masuk</div>
+                </button>
+                <button class="action-btn" onclick="openLibraryModal()">
+                    <div class="action-icon">📚</div>
+                    <div class="action-label">Perpustakaan</div>
+                </button>
+                <button class="action-btn" onclick="openExtraModal()">
+                    <div class="action-icon">🎯</div>
+                    <div class="action-label">Ekstrakurikuler</div>
+                </button>
+                <button class="action-btn" onclick="refreshData()">
+                    <div class="action-icon">🔄</div>
+                    <div class="action-label">Refresh</div>
+                </button>
+                <button class="action-btn" onclick="showHistory()">
+                    <div class="action-icon">📊</div>
+                    <div class="action-label">Riwayat</div>
+                </button>
+                <button class="action-btn" onclick="showSettings()">
+                    <div class="action-icon">⚙️</div>
+                    <div class="action-label">Pengaturan</div>
+                </button>
+            </div>
+        </div>
+
+        <!-- Activity Feed -->
+        <div class="activity-feed">
+            <h2 class="section-title">Aktivitas Terbaru</h2>
+            <div id="activityList"></div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <div class="bottom-nav">
+            <div class="nav-item active">
+                <div class="nav-icon">🏠</div>
+                <div class="nav-label">Beranda</div>
+            </div>
+            <div class="nav-item">
+                <div class="nav-icon">📊</div>
+                <div class="nav-label">Statistik</div>
+            </div>
+            <div class="nav-item">
+                <div class="nav-icon">👤</div>
+                <div class="nav-label">Profil</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Absence Modal -->
+    <div class="modal" id="absenceModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Input Ketidakhadiran</h3>
+                <button class="modal-close" onclick="closeAbsenceModal()">×</button>
+            </div>
+
+            <form id="absenceForm">
+                <div class="form-group">
+                    <label class="form-label">Pilih Jenis Ketidakhadiran</label>
+                    <div class="absence-options">
+                        <div class="absence-option" onclick="selectAbsence('sakit', this)">
+                            <div class="absence-icon">🤒</div>
+                            <div>
+                                <div style="font-weight: 600;">Sakit</div>
+                                <div style="font-size: 0.85rem; color: var(--text-secondary);">Siswa sakit</div>
+                            </div>
+                        </div>
+                        <div class="absence-option" onclick="selectAbsence('ijin', this)">
+                            <div class="absence-icon">📝</div>
+                            <div>
+                                <div style="font-weight: 600;">Ijin</div>
+                                <div style="font-size: 0.85rem; color: var(--text-secondary);">Ada keperluan</div>
+                            </div>
+                        </div>
+                        <div class="absence-option" onclick="selectAbsence('alpha', this)">
+                            <div class="absence-icon">❌</div>
+                            <div>
+                                <div style="font-weight: 600;">Alpha</div>
+                                <div style="font-size: 0.85rem; color: var(--text-secondary);">Tanpa keterangan</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Tanggal</label>
+                    <input type="date" class="form-input" id="absenceDate" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Keterangan</label>
+                    <textarea class="form-input" id="absenceReason" rows="3" placeholder="Alasan ketidakhadiran..."></textarea>
+                </div>
+
+                <button type="submit" class="btn-submit">Kirim Laporan</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Library Modal -->
+    <div class="modal" id="libraryModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">📚 Laporan Perpustakaan</h3>
+                <button class="modal-close" onclick="closeLibraryModal()">×</button>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Filter Laporan</label>
+                <select class="form-input" id="libraryFilter" onchange="filterLibraryReport()">
+                    <option value="all">Semua Aktivitas</option>
+                    <option value="borrow">Peminjaman Saja</option>
+                    <option value="return">Pengembalian Saja</option>
+                </select>
+            </div>
+
+            <div id="libraryReportList" style="max-height: 400px; overflow-y: auto;">
+                <!-- Library reports will be loaded here -->
+            </div>
+
+            <div class="empty-state" id="libraryEmpty" style="display: none; padding: 40px 20px;">
+                <div class="empty-icon">📚</div>
+                <p>Belum ada aktivitas perpustakaan</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Extracurricular Modal -->
+    <div class="modal" id="extraModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">🎯 Laporan Ekstrakurikuler</h3>
+                <button class="modal-close" onclick="closeExtraModal()">×</button>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Ekstrakurikuler yang Diikuti</label>
+                <div id="extraEnrolledList" style="margin-bottom: 20px;">
+                    <!-- Enrolled extracurriculars will be shown here -->
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Filter Laporan</label>
+                <select class="form-input" id="extraFilter" onchange="filterExtraReport()">
+                    <option value="all">Semua Aktivitas</option>
+                    <option value="arrival">Datang Saja</option>
+                    <option value="departure">Pulang Saja</option>
+                </select>
+            </div>
+
+            <div id="extraReportList" style="max-height: 400px; overflow-y: auto;">
+                <!-- Extra reports will be loaded here -->
+            </div>
+
+            <div class="empty-state" id="extraEmpty" style="display: none; padding: 40px 20px;">
+                <div class="empty-icon">🎯</div>
+                <p>Belum ada aktivitas ekstrakurikuler</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configuration
+        let API_URL = localStorage.getItem('api_url') || 'http://localhost:3000';
+        let API_KEY = localStorage.getItem('api_key') || 'test_api_key_12345';
+        let currentUser = null;
+        let selectedAbsenceType = null;
+
+        // Sample library data (dari sistem web)
+        const libraryActivities = [
+            {
+                type: 'borrow',
+                bookTitle: 'Laskar Pelangi',
+                author: 'Andrea Hirata',
+                borrowDate: '2026-02-10',
+                dueDate: '2026-02-17',
+                isbn: '978-602-03-0040-9'
+            },
+            {
+                type: 'return',
+                bookTitle: 'Bumi Manusia',
+                author: 'Pramoedya Ananta Toer',
+                borrowDate: '2026-02-01',
+                returnDate: '2026-02-08',
+                status: 'Tepat Waktu'
+            },
+            {
+                type: 'borrow',
+                bookTitle: 'Negeri 5 Menara',
+                author: 'Ahmad Fuadi',
+                borrowDate: '2026-02-15',
+                dueDate: '2026-02-22',
+                isbn: '978-602-8731-01-4'
+            }
+        ];
+
+        // Sample extra data (dari sistem web)
+        const enrolledExtras = ['Basket', 'Pramuka', 'English Club'];
+        
+        const extraActivities = [
+            {
+                type: 'arrival',
+                extraName: 'Basket',
+                date: '2026-02-16',
+                time: '15:30',
+                location: 'Lapangan Basket',
+                coach: 'Pak Bambang'
+            },
+            {
+                type: 'departure',
+                extraName: 'Basket',
+                date: '2026-02-16',
+                time: '17:00',
+                location: 'Lapangan Basket',
+                coach: 'Pak Bambang'
+            },
+            {
+                type: 'arrival',
+                extraName: 'Pramuka',
+                date: '2026-02-15',
+                time: '14:00',
+                location: 'Aula Sekolah',
+                coach: 'Kak Siti'
+            },
+            {
+                type: 'departure',
+                extraName: 'Pramuka',
+                date: '2026-02-15',
+                time: '16:30',
+                location: 'Aula Sekolah',
+                coach: 'Kak Siti'
+            },
+            {
+                type: 'arrival',
+                extraName: 'English Club',
+                date: '2026-02-14',
+                time: '13:00',
+                location: 'Ruang Bahasa',
+                coach: 'Miss Sarah'
+            }
+        ];
+
+        // Sample Activities
+        const sampleActivities = [
+            {
+                type: 'arrival',
+                title: 'Datang Sekolah',
+                time: '07:15',
+                date: new Date().toISOString().split('T')[0],
+                location: 'Gerbang Utama',
+                icon: '🏫'
+            },
+            {
+                type: 'departure',
+                title: 'Pulang Sekolah',
+                time: '14:30',
+                date: new Date().toISOString().split('T')[0],
+                location: 'Gerbang Utama',
+                icon: '👋'
+            },
+            {
+                type: 'extra',
+                title: 'Ekstrakurikuler Basket',
+                time: '15:30',
+                date: new Date(Date.now() - 86400000).toISOString().split('T')[0],
+                location: 'Lapangan Olahraga',
+                icon: '🏀'
+            },
+            {
+                type: 'library',
+                title: 'Pinjam Buku',
+                time: '12:00',
+                date: new Date(Date.now() - 172800000).toISOString().split('T')[0],
+                location: 'Perpustakaan',
+                icon: '📖'
+            }
+        ];
+
+        // Initialize App
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('loadingScreen').classList.add('hidden');
+                checkLoginStatus();
+            }, 2000);
+
+            // Set default date to today
+            document.getElementById('absenceDate').valueAsDate = new Date();
+        });
+
+        function checkLoginStatus() {
+            const savedUser = localStorage.getItem('currentUser');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                showApp();
+            } else {
+                document.getElementById('loginScreen').classList.add('active');
+            }
+        }
+
+        // Login
+        document.getElementById('loginForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const nis = document.getElementById('nisInput').value;
+            const pin = document.getElementById('pinInput').value;
+
+            // Simulate login
+            currentUser = {
+                nis: nis,
+                name: 'Ahmad Budi Santoso',
+                class: '10-A',
+                avatar: nis.substring(0, 2).toUpperCase()
+            };
+
+            localStorage.setItem('currentUser', JSON.stringify(currentUser));
+            
+            document.getElementById('loginScreen').classList.remove('active');
+            showApp();
+        });
+
+        function showApp() {
+            document.getElementById('appContainer').classList.add('active');
+            updateUserInfo();
+            loadActivities();
+        }
+
+        function updateUserInfo() {
+            document.getElementById('userAvatar').textContent = currentUser.avatar || 'AB';
+            document.getElementById('userName').textContent = currentUser.name || 'Siswa';
+            document.getElementById('userNis').textContent = currentUser.nis || '-';
+            document.getElementById('userClass').innerHTML = `Kelas ${currentUser.class || '-'} • NIS: <span id="userNis">${currentUser.nis}</span>`;
+        }
+
+        function loadActivities() {
+            const activityList = document.getElementById('activityList');
+            activityList.innerHTML = '';
+
+            if (sampleActivities.length === 0) {
+                activityList.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">📭</div>
+                        <p>Belum ada aktivitas</p>
+                    </div>
+                `;
+                return;
+            }
+
+            sampleActivities.forEach((activity, index) => {
+                const item = document.createElement('div');
+                item.className = 'activity-item';
+                item.style.animationDelay = `${index * 0.1}s`;
+
+                const dateStr = formatDate(activity.date);
+
+                item.innerHTML = `
+                    <div class="activity-icon ${activity.type}">
+                        ${activity.icon}
+                    </div>
+                    <div class="activity-details">
+                        <div class="activity-title">${activity.title}</div>
+                        <div class="activity-time">🕐 ${activity.time} • ${dateStr}</div>
+                        <span class="activity-location">📍 ${activity.location}</span>
+                    </div>
+                `;
+
+                activityList.appendChild(item);
+            });
+        }
+
+        function formatDate(dateStr) {
+            const date = new Date(dateStr);
+            const today = new Date();
+            const yesterday = new Date(today);
+            yesterday.setDate(yesterday.getDate() - 1);
+
+            if (date.toDateString() === today.toDateString()) {
+                return 'Hari Ini';
+            } else if (date.toDateString() === yesterday.toDateString()) {
+                return 'Kemarin';
+            } else {
+                return date.toLocaleDateString('id-ID', { day: 'numeric', month: 'long' });
+            }
+        }
+
+        function logout() {
+            if (confirm('Yakin ingin keluar?')) {
+                localStorage.removeItem('currentUser');
+                location.reload();
+            }
+        }
+
+        // API Settings
+        function toggleApiSettings() {
+            const settings = document.getElementById('apiSettings');
+            settings.classList.toggle('show');
+        }
+
+        function saveApiSettings() {
+            API_URL = document.getElementById('apiUrlInput').value;
+            API_KEY = document.getElementById('apiKeyInput').value;
+
+            localStorage.setItem('api_url', API_URL);
+            localStorage.setItem('api_key', API_KEY);
+
+            alert('✅ Pengaturan API berhasil disimpan!');
+            toggleApiSettings();
+        }
+
+        // Absence Modal
+        function openAbsenceModal() {
+            document.getElementById('absenceModal').classList.add('active');
+            selectedAbsenceType = null;
+            document.querySelectorAll('.absence-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+        }
+
+        function closeAbsenceModal() {
+            document.getElementById('absenceModal').classList.remove('active');
+        }
+
+        function selectAbsence(type, element) {
+            selectedAbsenceType = type;
+            document.querySelectorAll('.absence-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            element.classList.add('selected');
+        }
+
+        document.getElementById('absenceForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            if (!selectedAbsenceType) {
+                alert('Pilih jenis ketidakhadiran terlebih dahulu');
+                return;
+            }
+
+            const date = document.getElementById('absenceDate').value;
+            const reason = document.getElementById('absenceReason').value;
+
+            const activityTypeMap = {
+                'sakit': 'absence_sick',
+                'ijin': 'absence_permission',
+                'alpha': 'absence_absent'
+            };
+
+            // Send to API
+            try {
+                const response = await fetch(`${API_URL}/notifications/send`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${API_KEY}`
+                    },
+                    body: JSON.stringify({
+                        student_id: currentUser.nis,
+                        activity_type: activityTypeMap[selectedAbsenceType],
+                        timestamp: new Date().toISOString(),
+                        location: 'Sekolah',
+                        details: {
+                            reason: reason || 'Tidak ada keterangan',
+                            date: date
+                        }
+                    })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    alert('✅ Laporan ketidakhadiran berhasil dikirim!');
+                    
+                    // Add to activity list
+                    const iconMap = { sakit: '🤒', ijin: '📝', alpha: '❌' };
+                    const titleMap = { sakit: 'Tidak Masuk - Sakit', ijin: 'Tidak Masuk - Ijin', alpha: 'Tidak Masuk - Alpha' };
+                    
+                    sampleActivities.unshift({
+                        type: 'absence',
+                        title: titleMap[selectedAbsenceType],
+                        time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
+                        date: date,
+                        location: 'Sekolah',
+                        icon: iconMap[selectedAbsenceType]
+                    });
+
+                    loadActivities();
+                    closeAbsenceModal();
+                    document.getElementById('absenceForm').reset();
+                } else {
+                    alert('❌ Gagal mengirim laporan: ' + result.message);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('❌ Gagal terhubung ke server. Cek pengaturan API.');
+            }
+        });
+
+        function refreshData() {
+            const syncIcon = document.querySelector('.sync-icon');
+            syncIcon.classList.remove('synced');
+            
+            setTimeout(() => {
+                syncIcon.classList.add('synced');
+                // Reload data dari API
+                loadLibraryReports();
+                loadExtraReports();
+                alert('✅ Data berhasil diperbarui!');
+            }, 1500);
+        }
+
+        function showSettings() {
+            alert('Fitur pengaturan akan segera hadir!');
+        }
+
+        function showHistory() {
+            alert('Fitur riwayat lengkap akan segera hadir!');
+        }
+
+        // Library Functions - READ ONLY (Data dari sistem web)
+        function openLibraryModal() {
+            document.getElementById('libraryModal').classList.add('active');
+            loadLibraryReports();
+        }
+
+        function closeLibraryModal() {
+            document.getElementById('libraryModal').classList.remove('active');
+        }
+
+        function loadLibraryReports(filter = 'all') {
+            const reportList = document.getElementById('libraryReportList');
+            const emptyState = document.getElementById('libraryEmpty');
+            
+            let filteredData = libraryActivities;
+            
+            if (filter === 'borrow') {
+                filteredData = libraryActivities.filter(item => item.type === 'borrow');
+            } else if (filter === 'return') {
+                filteredData = libraryActivities.filter(item => item.type === 'return');
+            }
+            
+            if (filteredData.length === 0) {
+                reportList.innerHTML = '';
+                emptyState.style.display = 'block';
+                return;
+            }
+            
+            emptyState.style.display = 'none';
+            reportList.innerHTML = '';
+            
+            filteredData.forEach(item => {
+                const reportItem = document.createElement('div');
+                reportItem.className = `report-item ${item.type}`;
+                
+                if (item.type === 'borrow') {
+                    reportItem.innerHTML = `
+                        <div class="report-header">
+                            <div class="report-title">📖 ${item.bookTitle}</div>
+                            <span class="report-badge borrow">Dipinjam</span>
+                        </div>
+                        <div class="report-meta">👤 ${item.author}</div>
+                        <div class="report-meta">📅 Pinjam: ${formatDateIndo(item.borrowDate)}</div>
+                        <div class="report-meta">⏰ Kembali: ${formatDateIndo(item.dueDate)}</div>
+                        ${item.isbn ? `<div class="report-meta">📚 ISBN: ${item.isbn}</div>` : ''}
+                    `;
+                } else {
+                    reportItem.innerHTML = `
+                        <div class="report-header">
+                            <div class="report-title">✅ ${item.bookTitle}</div>
+                            <span class="report-badge return">Dikembalikan</span>
+                        </div>
+                        <div class="report-meta">👤 ${item.author}</div>
+                        <div class="report-meta">📅 Pinjam: ${formatDateIndo(item.borrowDate)}</div>
+                        <div class="report-meta">📅 Kembali: ${formatDateIndo(item.returnDate)}</div>
+                        <div class="report-detail">✓ Status: ${item.status}</div>
+                    `;
+                }
+                
+                reportList.appendChild(reportItem);
+            });
+        }
+
+        function filterLibraryReport() {
+            const filter = document.getElementById('libraryFilter').value;
+            loadLibraryReports(filter);
+        }
+
+        // Extracurricular Functions - READ ONLY (Data dari sistem web)
+        function openExtraModal() {
+            document.getElementById('extraModal').classList.add('active');
+            loadEnrolledExtras();
+            loadExtraReports();
+        }
+
+        function closeExtraModal() {
+            document.getElementById('extraModal').classList.remove('active');
+        }
+
+        function loadEnrolledExtras() {
+            const enrolledList = document.getElementById('extraEnrolledList');
+            enrolledList.innerHTML = '';
+            
+            if (enrolledExtras.length === 0) {
+                enrolledList.innerHTML = '<p style="color: var(--text-secondary); font-size: 0.9rem;">Belum terdaftar di ekstrakurikuler</p>';
+                return;
+            }
+            
+            enrolledExtras.forEach(extra => {
+                const badge = document.createElement('span');
+                badge.className = 'extra-badge';
+                badge.textContent = extra;
+                enrolledList.appendChild(badge);
+            });
+        }
+
+        function loadExtraReports(filter = 'all') {
+            const reportList = document.getElementById('extraReportList');
+            const emptyState = document.getElementById('extraEmpty');
+            
+            let filteredData = extraActivities;
+            
+            if (filter === 'arrival') {
+                filteredData = extraActivities.filter(item => item.type === 'arrival');
+            } else if (filter === 'departure') {
+                filteredData = extraActivities.filter(item => item.type === 'departure');
+            }
+            
+            if (filteredData.length === 0) {
+                reportList.innerHTML = '';
+                emptyState.style.display = 'block';
+                return;
+            }
+            
+            emptyState.style.display = 'none';
+            reportList.innerHTML = '';
+            
+            filteredData.forEach(item => {
+                const reportItem = document.createElement('div');
+                reportItem.className = `report-item extra-${item.type}`;
+                
+                const icon = item.type === 'arrival' ? '🏃' : '👋';
+                const label = item.type === 'arrival' ? 'Datang' : 'Pulang';
+                const badgeClass = item.type === 'arrival' ? 'return' : 'borrow';
+                
+                reportItem.innerHTML = `
+                    <div class="report-header">
+                        <div class="report-title">${icon} ${item.extraName}</div>
+                        <span class="report-badge ${badgeClass}">${label}</span>
+                    </div>
+                    <div class="report-meta">📅 ${formatDateIndo(item.date)} • 🕐 ${item.time}</div>
+                    <div class="report-meta">📍 ${item.location}</div>
+                    ${item.coach ? `<div class="report-meta">👨‍🏫 Pembina: ${item.coach}</div>` : ''}
+                `;
+                
+                reportList.appendChild(reportItem);
+            });
+        }
+
+        function filterExtraReport() {
+            const filter = document.getElementById('extraFilter').value;
+            loadExtraReports(filter);
+        }
+
+        function formatDateIndo(dateStr) {
+            const date = new Date(dateStr);
+            const options = { day: 'numeric', month: 'long', year: 'numeric' };
+            return date.toLocaleDateString('id-ID', options);
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('absenceModal').addEventListener('click', (e) => {
+            if (e.target.id === 'absenceModal') {
+                closeAbsenceModal();
+            }
+        });
+
+        document.getElementById('libraryModal').addEventListener('click', (e) => {
+            if (e.target.id === 'libraryModal') {
+                closeLibraryModal();
+            }
+        });
+
+        document.getElementById('extraModal').addEventListener('click', (e) => {
+            if (e.target.id === 'extraModal') {
+                closeExtraModal();
+            }
+        });
+    </script>
+<!-- Register Service Worker -->
+    <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/service-worker.js')
+          .then(reg => console.log('[SW] Registered!', reg))
+          .catch(err => console.log('[SW] Registration failed:', err));
+      });
+    }
+    </script>
+</body>
+</body>
+</html>
